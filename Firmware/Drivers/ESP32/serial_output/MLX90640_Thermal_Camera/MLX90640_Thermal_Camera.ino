@@ -2,14 +2,14 @@
 #include <Wire.h>
 #include "MLX90640_API.h"
 #include "MLX90640_I2C_Driver.h"
+#include <WiFi.h>
 
 #define EMMISIVITY 0.95
 #define TA_SHIFT 8 
 
 paramsMLX90640 mlx90640;
 const byte MLX90640_address = 0x33; //Default 7-bit unshifted address of the MLX90640
-static float tempValues[32 * 24];
-
+static float tempValues[768];
 void setup() {
   Serial.begin(115200);
   Wire.begin();
