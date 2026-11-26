@@ -51,7 +51,6 @@ def main():
       norm_uint8 = np.uint8(norm_frame)
 
       # 4. Apply a thermal color map
-      # Options include: cv2.COLORMAP_INFERNO, cv2.COLORMAP_JET, cv2.COLORMAP_TURBO, cv2.COLORMAP_PLASMA
       color_map = cv2.applyColorMap(norm_uint8, cv2.COLORMAP_INFERNO)
 
       # 5. Overlay temperature stats on the video frame for visual feedback
