@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ThermoScout · API Receiver Demo</title>
+  <style>
+    :root { color-scheme: dark; font: 16px/1.6 system-ui, sans-serif; background: #0b1019; color: #e5edf7; }
+    * { box-sizing: border-box; }
+    body { margin: 0; }
+    main { max-width: 1100px; margin: auto; padding: 36px 24px; }
+    .brand { color: #5eead4; font-size: .875rem; letter-spacing: .14em; }
+    h1 { font-size: clamp(1.6rem, 4vw, 2.25rem); margin: 8px 0; }
+    p { color: #aabbd0; margin: 0 0 24px; }
+    .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 24px; }
+    .stat { padding: 16px 20px; border: 1px solid #2a384c; border-radius: 12px; background: #111b29; }
+    .stat span { color: #aabbd0; font-size: .875rem; display: block; }
+    .stat strong { font-size: 1.4rem; font-weight: 600; }
+    .toolbar { display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; margin-bottom: 12px; }
+    h2 { font-size: 1.1rem; margin: 0; }
+    label { display: flex; align-items: center; gap: 8px; cursor: pointer; font-size: .875rem; }
+    input { width: 18px; height: 18px; accent-color: #5eead4; }
+    #status { color: #aabbd0; font-size: .875rem; }
+    #status.error { color: #ffac9b; }
+    #feed { height: 62vh; min-height: 300px; overflow-y: auto; overflow-anchor: none; border: 1px solid #2a384c; border-radius: 12px; background: #0e1724; padding: 12px; }
+    #empty { text-align: center; padding: 70px 20px; color: #aabbd0; }
+    #empty strong { display: block; font-size: 1.1rem; color: #e5edf7; margin-bottom: 10px; }
+    article { padding: 16px; border: 1px solid #2a384c; border-radius: 8px; margin-bottom: 10px; background: #142033; }
+    .sample-head { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+    .sample-id { color: #5eead4; font-weight: 600; }
+    time { font-family: ui-monospace, monospace; font-size: .875rem; }
+    .metadata { color: #bac9db; font-size: .875rem; margin: 8px 0; display: flex; gap: 8px 24px; flex-wrap: wrap; }
+    details { border-top: 1px solid #30415a; margin-top: 12px; padding-top: 10px; }
+    summary { cursor: pointer; color: #b9e9e3; font-size: .875rem; }
+    pre { font: .875rem/1.6 ui-monospace, monospace; max-height: 340px; overflow: auto; padding: 14px; background: #09111d; border-radius: 6px; tab-size: 2; }
+    code { color: #a1f0e1; }
+    footer { color: #94a7c0; font-size: .875rem; margin-top: 16px; }
+    :focus-visible { outline: 2px solid #5eead4; outline-offset: 4px; }
+    @media (max-width: 600px) { main { padding: 24px 16px; } .stats { gap: 8px; } .stat { padding: 12px; } .stat strong { font-size: 1.1rem; } }
+  </style>
+</head>
+<body>
+<main>
+  <div class="brand">THERMOSCOUT / API DEMO</div>
+  <h1>Live incoming data</h1>
+  <p>Inspect each sample sent by the bridge. Expand a record to view the complete raw JSON.</p>
+  <section class="stats" aria-label="Reception statistics">
+    <div class="stat"><span>Total received</span><strong id="total">0</strong></div>
+    <div class="stat"><span>Records shown</span><strong id="shown">0 / 200</strong></div>
+    <div class="stat"><span>Matrix size</span><strong>24 × 32</strong></div>
+  </section>
+  <div class="toolbar">
+    <h2>Received samples · Newest first</h2>
+    <label><input id="follow" type="checkbox" checked>Follow latest samples</label>
+    <span id="status" role="status">Connecting…</span>
+  </div>
+  <section id="feed" tabindex="0" aria-label="Scrollable list of received samples">
+    <div id="empty"><strong>Waiting for the first sample</strong>Keep this page open and start the bridge in another terminal.<br>Receiving endpoint: <code id="endpoint"></code></div>
+  </section>
+  <footer>Updates every 0.5 seconds. The latest 200 samples are kept in memory and cleared when the demo restarts. This page displays incoming data.</footer>
+</main>
+<script>
+  const feed = document.querySelector('#feed');
+  const follow = document.querySelector('#follow');
+  const status = document.querySelector('#status');
+  let cursor = 0;
+  document.querySelector('#endpoint').textContent = `POST ${location.origin}/`;
+
+  function element(tag, className, text) {
+    const node = document.createElement(tag);
+    if (className) node.className = className;
+    node.textContent = text;
+    return node;
+  }
+
+  function sampleCard(item) {
+    const data = item.data;
+    const card = document.createElement('article');
+    const header = element('div', 'sample-head', '');
+    const time = element('time', '', data.captured_at);
+    time.dateTime = data.captured_at;
+    header.append(element('span', 'sample-id', `Sample #${item.id}`), time);
+    const metadata = element('div', 'metadata', '');
+    const pos = data.position;
+    const temperatures = data.matrix.flat();
+    const min = Math.min(...temperatures).toFixed(2);
+    const max = Math.max(...temperatures).toFixed(2);
+    metadata.append(
+      element('span', '', `XYZ: ${pos.x ?? 'null'} / ${pos.y ?? 'null'} / ${pos.z ?? 'null'}`),
+      element('span', '', `Temperature: ${min} to ${max} °C`),
+      element('span', '', `Received: ${new Date(item.received_at).toLocaleTimeString('en-CA', {hour12: false})}`)
+    );
+    const details = document.createElement('details');
+    details.append(element('summary', '', 'View full JSON · 768 temperature values'), element('pre', '', JSON.stringify(data, null, 2)));
+    card.append(header, metadata, details);
+    return card;
+  }
+
+  async function refresh() {
+    try {
+      const response = await fetch(`/api/samples?after=${cursor}`, {signal: AbortSignal.timeout(5000)});
+      if (!response.ok) throw new Error(`HTTP ${response.status}`);
+      const result = await response.json();
+      // A restarted server resets its sequence; reload its current buffer.
+      if (result.total < cursor) { cursor = 0; feed.replaceChildren(); }
+      if (result.samples.length) {
+        document.querySelector('#empty')?.remove();
+        const height = feed.scrollHeight;
+        const top = feed.scrollTop;
+        for (const item of result.samples) feed.prepend(sampleCard(item));
+        feed.scrollTop = follow.checked ? 0 : top + (feed.scrollHeight - height);
+        while (feed.children.length > result.capacity) feed.lastElementChild.remove();
+        cursor = result.samples[result.samples.length - 1].id;
+      }
+      document.querySelector('#total').textContent = result.total.toLocaleString('en-CA');
+      document.querySelector('#shown').textContent = `${feed.querySelectorAll('article').length} / ${result.capacity}`;
+      status.textContent = 'Connected · Live updates';
+      status.className = '';
+    } catch (error) {
+      status.textContent = 'Disconnected · Retrying automatically';
+      status.className = 'error';
+    } finally {
+      setTimeout(refresh, 500);
+    }
+  }
+  follow.addEventListener('change', () => { if (follow.checked) feed.scrollTop = 0; });
+  refresh();
+</script>
+</body>
+</html>
