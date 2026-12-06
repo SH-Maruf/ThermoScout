@@ -1,0 +1,93 @@
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+body {
+  background-color: #121212;
+  color: #e0e0e0;
+  display: flex;
+  justify-content: center;
+  padding: 20px;
+}
+
+.dashboard-container {
+  width: 100%;
+  max-width: 1100px;
+}
+
+.header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-bottom: 15px;
+  border-bottom: 1px solid #333;
+  margin-bottom: 20px;
+}
+
+.status-badge {
+  background-color: #2e7d32;
+  color: #fff;
+  padding: 5px 12px;
+  border-radius: 12px;
+  font-size: 0.85rem;
+}
+
+.main-content {
+  display: flex;
+  gap: 20px;
+}
+
+.canvas-wrapper {
+  flex: 2;
+  background-color: #000;
+  border: 2px solid #333;
+  border-radius: 8px;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  align-self: flex-start;
+}
+
+canvas {
+  width: 100%;
+  height: auto;
+  border-radius: 4px;
+}
+
+.sidebar {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+}
+
+.card {
+  background-color: #1e1e1e;
+  padding: 15px;
+  border-radius: 8px;
+  border: 1px solid #333;
+}
+
+.card h2 {
+  font-size: 1.1rem;
+  color: #00bcd4;
+  margin-bottom: 10px;
+}
+
+.card p {
+  margin-bottom: 8px;
+  font-size: 0.95rem;
+}
+
+ol {
+  padding-left: 20px;
+  font-size: 0.9rem;
+  color: #ff9800;
+}
+
+ol li {
+  margin-bottom: 6px;
+}

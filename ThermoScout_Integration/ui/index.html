@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ThermoScout Dashboard</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="dashboard-container">
+    <header class="header">
+      <h1>ThermoScout</h1>
+      <div id="connection-status" class="status-badge">Connected</div>
+    </header>
+
+    <main class="main-content">
+      <!-- Primary Thermal Canvas View -->
+      <section class="canvas-wrapper">
+        <canvas id="thermalCanvas" width="640" height="480"></canvas>
+      </section>
+
+      <!-- Sidebar telemetry panel-->
+      <aside class="sidebar">
+        <div class="card">
+          <h2>Drone Telemetry (X,Y,Z)</h2>
+          <p><strong>Position:</strong> <span id="telemetry-xyz">X: 12.4m | Y: 8.1m | Z: 45.0m</span></p>
+          <p><strong>Temp:</strong> <span id="telemetry-temp">34.2 °C</span></p>
+          <p><strong>Altitude:</strong> <span id="telemetry-alt">45.0 m</span></p>
+          <p><strong>Battery:</strong> <span id="telemetry-batt">88%</span></p>
+        </div>
+
+        <div class="card">
+          <h2>Anomalies</h2>
+          <ol id="anomalies-list">
+            <li>(X: 12.4, Y: 8.1, Z: 45.0) - High Heat</li>
+            <li>(X: 15.1, Y: 9.3, Z: 44.8) - Thermal Spike</li>
+          </ol>
+        </div>
+      </aside>
+    </main>
+  </div>
+  <script src="app.js"></script>
+</body>
+</html>
